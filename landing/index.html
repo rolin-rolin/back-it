@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BackIt, a swear jar for your screen time</title>
+<meta name="description" content="Choose the apps that eat your time and set a daily limit. Everyone puts in the same amount. Go over and your money goes to the friends who made theirs.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="backit-app-icon.svg">
+<link rel="apple-touch-icon" href="backit-app-icon-1024.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html { scroll-behavior: smooth }
+body { margin: 0; background: #FFFFFF }
+a { color: #17191E }
+a:hover { color: #55585F }
+:focus-visible { outline: 3px solid #F2B21A; outline-offset: 3px }
+[data-form-message]:empty { margin-top: -12px !important }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+button[type="submit"] { transition: transform .12s }
+button[type="submit"]:active { transform: scale(.97) }
+
+/* Follow-up question after signing up */
+.ask { flex-basis: 100%; min-width: 0; margin: 0; padding: 0; border: 0 }
+.ask legend { padding: 0; margin-bottom: 12px; font-size: 17px; line-height: 1.4; font-weight: 600; color: #17191E }
+.ask div { display: flex; flex-wrap: wrap; gap: 10px }
+.ask button { min-height: 48px; padding: 0 18px; border: 2px solid #D8D6D0; border-radius: 12px; background: #FFFFFF; font: 600 17px 'Libre Franklin', sans-serif; color: #17191E; cursor: pointer }
+.ask button.picked { border-color: #17191E; background: #17191E; color: #FFFFFF }
+@media (hover: hover) { .ask button:hover { border-color: #17191E } }
+
+/* Jars. The bill and the jar are separate groups so they can move on their own. */
+.jar-art { overflow: visible }
+.jar-button .jar { transition: transform .25s cubic-bezier(.2, .8, .3, 1) }
+.jar-art .jar { transform-origin: 60px 112px }
+.jar-button .bill { transform-origin: 61px 32px }
+.jar-tag { font: 700 7.5px 'Libre Franklin', sans-serif; fill: #18794E; text-anchor: end; letter-spacing: -.02em; transform-origin: 41px 18px }
+.jar-button { display: block; width: 100%; max-width: 440px; padding: 0; border: 0; border-radius: 24px; background: none; cursor: pointer }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .jar-button:hover .jar { transform: rotate(-1.5deg) }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  .jar-button .jar, button[type="submit"] { transition: none }
+}
+@media (max-width: 359px) { .app { font-size: 15px !important } .badge { font-size: 14px !important; padding: 7px 6px !important } }
+@media print { .bill, .badge, .amount, .app { opacity: 1 !important } }
+</style>
+</head>
+<body>
+<div style="background: #FFFFFF; font-family: 'Libre Franklin', sans-serif; color: #17191E; width: 100%">
+  <header style="max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 24px">
+    <div style="display: flex; align-items: center; gap: 2px; font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: 28px; color: #17191E"><img src="backit-logo.svg" alt="" width="52" height="52" style="display: block; margin: -4px 0 -4px -10px">BackIt</div>
+    <a href="#how" style="font-size: 17px; font-weight: 600; color: #17191E; padding: 12px 0">How it works</a>
+  </header>
+  <section style="max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-top: 32px; padding-bottom: 88px">
+    <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+      <h1 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: clamp(46px, 6.2vw, 88px); line-height: 0.98; color: #17191E">Go over your limit, pay your friends.</h1>
+      <p style="margin: 0; font-size: 21px; line-height: 1.5; color: #55585F; max-width: 520px">BackIt is a swear jar for the apps that eat your time. Your group picks an amount and everyone puts it in. If you miss your goal, your money goes to the friends who made theirs.</p>
+      <!-- Saved by the waitlist script at the bottom. method="dialog" keeps the email out of the page address if that script fails. -->
+      <form data-waitlist method="dialog" style="display: flex; flex-wrap: wrap; gap: 12px; max-width: 520px">
+          <label for="email-top" style="flex-basis: 100%; font-size: 16px; font-weight: 600; color: #17191E">Be the first to hear when the app comes out</label>
+          <input name="email" autocomplete="email" required id="email-top" type="email" placeholder="you@example.com" style="flex: 1 1 240px; min-width: 0; box-sizing: border-box; height: 56px; padding: 0 18px; border: 2px solid #D8D6D0; border-radius: 12px; font: 500 17px 'Libre Franklin', sans-serif; color: #17191E; background: #FFFFFF">
+          <button type="submit" style="flex: 0 0 auto; height: 56px; padding: 0 26px; border: 0; border-radius: 12px; font: 700 17px 'Libre Franklin', sans-serif; color: #FFFFFF; background: #17191E; cursor: pointer">Join the waitlist</button>
+          <p data-form-message role="status" style="flex-basis: 100%; margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600; color: #17191E"></p>
+        </form>
+    </div>
+    <div data-hero-jar style="flex: 1 1 320px; display: flex; flex-direction: column; align-items: center; gap: 16px"><svg class="jar-art" viewBox="14 0 92 116" role="img" aria-label="Yellow swear jar with a taped note that says Back It and a $20 bill going in" style="display: block; width: 100%; max-width: 440px; height: auto"><g class="bill"><g transform="translate(61 32) rotate(9)"><rect x="-18.0" y="-26.0" width="36" height="52" rx="4.5" fill="#E8E5DD"></rect><rect x="-14.5" y="-22.5" width="29" height="45" rx="2" fill="none" stroke="#C9C5C1" stroke-width="1.8"></rect><g class="bill-amount" transform="translate(0 -9)" fill="none" stroke="#B57B00" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(-8 0) scale(.42)" stroke-width="5" d="M6 -4.5 C5 -8.5 -6 -9 -6 -4 C-6 1 6.5 -1 6.5 4 C6.5 9 -5 9 -6.5 4.5 M0 -11 L0 11"></path><path transform="translate(-3.3 -5.2) scale(.74)" stroke-width="3.1" d="M0.5 3 C1.5 -1.5 9 -1 8.5 4 C8 7.5 2.5 10 0 14 L9 14"></path><path transform="translate(5.1 -5.2) scale(.74)" stroke-width="3.1" d="M4.5 0 C-1.3 0 -1.3 14 4.5 14 C10.3 14 10.3 0 4.5 0 Z"></path></g></g></g><g class="jar"><path d="M36 45 L84 45 L84 50 C84 55 95 56 95 65 L95 100 A12 12 0 0 1 83 112 L37 112 A12 12 0 0 1 25 100 L25 65 C25 56 36 55 36 50 Z" fill="#F2B21A"></path><rect x="36" y="42" width="48" height="8" fill="#B57B00"></rect><rect x="32" y="36" width="56" height="9" rx="4.5" fill="#F2B21A"></rect><g transform="rotate(-5 60 84)"><path d="M33 65 L87 65 L87 98 L82 103 L33 103 Z" fill="#FFFFFF"></path><path d="M87 98 L82 98 L82 103 Z" fill="#C9C5C1"></path><path transform="translate(39.67 73) rotate(-1.5) scale(0.750)" d="M0 0 L0 14 M0 0 C10 -1 9.5 6.5 0.5 6.6 C12 6.5 11 15 0 14" stroke="#17191E" stroke-width="3.87" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(50.47 73) rotate(2) scale(0.750)" d="M0 14 L5 0 L10 14 M2 9.3 L8.2 9" stroke="#17191E" stroke-width="3.87" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(62.02 73) rotate(-1) scale(0.750)" d="M9.5 2.5 C6 -1.5 0 1 0 7 C0 13 6 15.5 9.5 11.5" stroke="#17191E" stroke-width="3.87" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(73.20 73) rotate(2.5) scale(0.750)" d="M0 0 L0 14 M9 0 L0.5 8 M3 6 L9.5 14" stroke="#17191E" stroke-width="3.87" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(54.23 87.5) rotate(-1.5) scale(0.750)" d="M0 0 L0 14" stroke="#17191E" stroke-width="3.87" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(58.28 87.5) rotate(2) scale(0.750)" d="M0 0.3 L10 0 M5 0.8 L5 14" stroke="#17191E" stroke-width="3.87" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><rect x="51" y="60" width="18" height="8.5" rx="1" transform="rotate(4 60 64)" fill="#B57B00"></rect></g></g></svg>
+      <p data-jar-caption hidden style="margin: 0; min-height: 54px; max-width: 290px; font-size: 18px; line-height: 1.5; font-weight: 600; text-align: center; text-wrap: balance; color: #17191E">Tap the jar to see a $20 example.</p>
+    </div>
+  </section>
+  <section id="how" style="padding: 40px 0 clamp(80px, 10vw, 120px)">
+    <div style="max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 0 24px; display: flex; flex-direction: column; gap: 60px">
+      <h2 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: clamp(38px, 4.4vw, 60px); line-height: 1.02">How the jar works</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 44px 32px">
+      <div style="flex: 1 1 280px; position: relative; background: #F4F2ED; padding: 48px 28px 32px; transform: rotate(-1.6deg); display: flex; flex-direction: column; gap: 10px">
+        <div aria-hidden="true" style="position: absolute; top: -13px; left: 50%; width: 92px; height: 28px; margin-left: -46px; background: #F2B21A; transform: rotate(2.5600000000000005deg)"></div>
+        <h3 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: 28px; line-height: 1.15; color: #17191E">Everyone chips in</h3>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #55585F">Start a jar with your friends, choose which apps to limit, and agree on a daily limit. Then everyone puts in the same amount, big or small.</p>
+      </div>
+      <div style="flex: 1 1 280px; position: relative; background: #F4F2ED; padding: 48px 28px 32px; transform: rotate(1.2deg); display: flex; flex-direction: column; gap: 10px">
+        <div aria-hidden="true" style="position: absolute; top: -13px; left: 50%; width: 92px; height: 28px; margin-left: -46px; background: #F2B21A; transform: rotate(-1.92deg)"></div>
+        <h3 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: 28px; line-height: 1.15; color: #17191E">Put the phone down</h3>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #55585F">BackIt checks your limit each day. Your friends will know if you blow it.</p>
+      </div>
+      <div style="flex: 1 1 280px; position: relative; background: #F4F2ED; padding: 48px 28px 32px; transform: rotate(-0.8deg); display: flex; flex-direction: column; gap: 10px">
+        <div aria-hidden="true" style="position: absolute; top: -13px; left: 50%; width: 92px; height: 28px; margin-left: -46px; background: #F2B21A; transform: rotate(1.2800000000000002deg)"></div>
+        <h3 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: 28px; line-height: 1.15; color: #17191E">Split the jar</h3>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #55585F">Make your goal and you get your money back, plus a share of what everyone else lost.</p>
+      </div>
+      </div>
+    </div>
+  </section>
+  <section style="padding: clamp(72px, 9vw, 112px) 0; background: #F4F2ED">
+    <div style="max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px 80px">
+      <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <h2 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: clamp(38px, 4.4vw, 60px); line-height: 1.02">Say five friends put in $20 each.</h2>
+        <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #55585F; max-width: 460px">After a week, two have gone over. Their $40 gets split between the three who didn’t, so each of them ends up with an extra $13.33.</p>
+        <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #17191E; font-weight: 600; max-width: 460px">It works the same with $5 or $50. Your group picks the amount.</p>
+        <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #55585F; max-width: 460px">Friends see whether you made it, and which app got you if you didn’t.</p>
+      </div>
+      <div data-week style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 2px solid #D8D6D0; border-radius: 20px; padding: 14px clamp(14px, 4.5vw, 28px)">
+          <div class="row" style="display: flex; align-items: center; gap: clamp(8px, 2vw, 12px); padding: 18px 0; border-bottom: 1.5px solid #D8D6D0">
+            <div style="flex: 1; font-size: 19px; font-weight: 600">You</div>
+            <div class="badge" style="white-space: nowrap; font-size: 16px; font-weight: 600; padding: 7px clamp(10px, 3vw, 14px); border-radius: 8px; background: #ECEAE4; color: #17191E">Made it</div>
+            <div class="amount" style="min-width: 76px; white-space: nowrap; text-align: right; font-family: 'Libre Franklin', sans-serif; font-size: clamp(17px, 5.3vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums; color: #18794E">+$13.33</div>
+          </div>
+          <div class="row" style="display: flex; align-items: center; gap: clamp(8px, 2vw, 12px); padding: 18px 0; border-bottom: 1.5px solid #D8D6D0">
+            <div style="flex: 1; font-size: 19px; font-weight: 600">Maya</div>
+            <div class="badge" style="white-space: nowrap; font-size: 16px; font-weight: 600; padding: 7px clamp(10px, 3vw, 14px); border-radius: 8px; background: #ECEAE4; color: #17191E">Made it</div>
+            <div class="amount" style="min-width: 76px; white-space: nowrap; text-align: right; font-family: 'Libre Franklin', sans-serif; font-size: clamp(17px, 5.3vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums; color: #18794E">+$13.33</div>
+          </div>
+          <div class="row" style="display: flex; align-items: center; gap: clamp(8px, 2vw, 12px); padding: 18px 0; border-bottom: 1.5px solid #D8D6D0">
+            <div style="flex: 1; font-size: 19px; font-weight: 600">Jordan<div class="app" style="margin-top: 2px; font-size: 16px; font-weight: 500; color: #55585F">YouTube</div></div>
+            <div class="badge" style="white-space: nowrap; font-size: 16px; font-weight: 600; padding: 7px clamp(10px, 3vw, 14px); border-radius: 8px; background: #17191E; color: #FFFFFF">Went over</div>
+            <div class="amount" style="min-width: 76px; white-space: nowrap; text-align: right; font-family: 'Libre Franklin', sans-serif; font-size: clamp(17px, 5.3vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums">−$20.00</div>
+          </div>
+          <div class="row" style="display: flex; align-items: center; gap: clamp(8px, 2vw, 12px); padding: 18px 0; border-bottom: 1.5px solid #D8D6D0">
+            <div style="flex: 1; font-size: 19px; font-weight: 600">Sam</div>
+            <div class="badge" style="white-space: nowrap; font-size: 16px; font-weight: 600; padding: 7px clamp(10px, 3vw, 14px); border-radius: 8px; background: #ECEAE4; color: #17191E">Made it</div>
+            <div class="amount" style="min-width: 76px; white-space: nowrap; text-align: right; font-family: 'Libre Franklin', sans-serif; font-size: clamp(17px, 5.3vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums; color: #18794E">+$13.33</div>
+          </div>
+          <div class="row" style="display: flex; align-items: center; gap: clamp(8px, 2vw, 12px); padding: 18px 0; border-bottom: 0">
+            <div style="flex: 1; font-size: 19px; font-weight: 600">Chris<div class="app" style="margin-top: 2px; font-size: 16px; font-weight: 500; color: #55585F">TikTok</div></div>
+            <div class="badge" style="white-space: nowrap; font-size: 16px; font-weight: 600; padding: 7px clamp(10px, 3vw, 14px); border-radius: 8px; background: #17191E; color: #FFFFFF">Went over</div>
+            <div class="amount" style="min-width: 76px; white-space: nowrap; text-align: right; font-family: 'Libre Franklin', sans-serif; font-size: clamp(17px, 5.3vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums">−$20.00</div>
+          </div>
+          <button type="button" data-replay hidden style="width: 100%; min-height: 52px; border: 0; border-top: 1.5px solid #D8D6D0; padding: 14px 0 4px; background: none; font: 600 16px 'Libre Franklin', sans-serif; color: #17191E; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Play the week again</button>
+      </div>
+    </div>
+  </section>
+  <section style="padding: clamp(80px, 10vw, 120px) 0 64px">
+    <div style="max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 0 24px; display: flex; flex-direction: column; gap: 56px">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <h2 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: clamp(38px, 4.4vw, 60px); line-height: 1.02; color: #17191E">Write your own note</h2>
+        <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #55585F; max-width: 560px">We’re starting with screen time. Next up is anything else you keep saying you’ll do.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 48px 32px">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+        <svg class="jar-art" viewBox="14 0 92 116" role="img" aria-label="Jar with a note that says under 1 hour Instagram and a $10 bill" style="display: block; width: 100%; max-width: 230px; height: auto"><g class="bill"><g transform="translate(61 32) rotate(9)"><rect x="-18.0" y="-26.0" width="36" height="52" rx="4.5" fill="#E8E5DD"></rect><rect x="-14.5" y="-22.5" width="29" height="45" rx="2" fill="none" stroke="#C9C5C1" stroke-width="1.8"></rect><g class="bill-amount" transform="translate(0 -9)" fill="none" stroke="#B57B00" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(-6.92 0) scale(.42)" stroke-width="5" d="M6 -4.5 C5 -8.5 -6 -9 -6 -4 C-6 1 6.5 -1 6.5 4 C6.5 9 -5 9 -6.5 4.5 M0 -11 L0 11"></path><path transform="translate(-2.07 -5.2) scale(.74)" stroke-width="3.1" d="M0 3.2 L4.5 0 L4.5 14"></path><path transform="translate(3.01 -5.2) scale(.74)" stroke-width="3.1" d="M4.5 0 C-1.3 0 -1.3 14 4.5 14 C10.3 14 10.3 0 4.5 0 Z"></path></g></g></g><g class="jar"><path d="M36 45 L84 45 L84 50 C84 55 95 56 95 65 L95 100 A12 12 0 0 1 83 112 L37 112 A12 12 0 0 1 25 100 L25 65 C25 56 36 55 36 50 Z" fill="#F2B21A"></path><rect x="36" y="42" width="48" height="8" fill="#B57B00"></rect><rect x="32" y="36" width="56" height="9" rx="4.5" fill="#F2B21A"></rect><g transform="rotate(-5 60 84)"><path d="M33 65 L87 65 L87 98 L82 103 L33 103 Z" fill="#FFFFFF"></path><path d="M87 98 L82 98 L82 103 Z" fill="#C9C5C1"></path><path transform="translate(44.26 71.64) rotate(-1.5) scale(0.480)" d="M0 0 L0 9 C0 15.5 9 15.5 9 9 L9 0" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(51.17 71.64) rotate(2) scale(0.480)" d="M0 14 L0.4 0 L8.6 14 L9 0" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(58.08 71.64) rotate(-1) scale(0.480)" d="M0 0 L0 14 C12 14 12 0 0 0" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(64.99 71.64) rotate(2.5) scale(0.480)" d="M8 0 L0 0 L0 14 L8 14 M0 7 L6.5 7" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(71.42 71.64) rotate(-1.5) scale(0.480)" d="M0 14 L0 0 C10 -1 10 7 0 7.2 M4 7.2 L9 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(42.84 81.34) rotate(-1.5) scale(0.480)" d="M0 3.2 L4.5 0 L4.5 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(51.62 81.34) rotate(2) scale(0.480)" d="M0 0 L0 14 M9 0 L9 14 M0 7 L9 7" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(58.54 81.34) rotate(-1) scale(0.480)" d="M5 0 C-1.5 0 -1.5 14 5 14 C11.5 14 11.5 0 5 0 Z" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(65.93 81.34) rotate(2.5) scale(0.480)" d="M0 0 L0 9 C0 15.5 9 15.5 9 9 L9 0" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(72.84 81.34) rotate(-1.5) scale(0.480)" d="M0 14 L0 0 C10 -1 10 7 0 7.2 M4 7.2 L9 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(38.75 91.36) rotate(-1.5) scale(0.378)" d="M0 0 L0 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(40.41 91.36) rotate(2) scale(0.378)" d="M0 14 L0.4 0 L8.6 14 L9 0" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(45.47 91.36) rotate(-1) scale(0.378)" d="M8.5 1.8 C5 -1.5 0 0.5 0.5 3.8 C1 7.5 8.8 6.3 8.8 10.4 C8.8 14.8 2.5 15 0 12" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(50.46 91.36) rotate(2.5) scale(0.378)" d="M0 0.3 L10 0 M5 0.8 L5 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(55.90 91.36) rotate(-1.5) scale(0.378)" d="M0 14 L5 0 L10 14 M2 9.3 L8.2 9" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(61.34 91.36) rotate(2) scale(0.378)" d="M9 2.5 C6 -1.5 0 1 0 7 C0 13.5 5 15.5 9.5 12.5 L9.5 8 L5.5 8" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(66.59 91.36) rotate(-1) scale(0.378)" d="M0 14 L0 0 C10 -1 10 7 0 7.2 M4 7.2 L9 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(71.65 91.36) rotate(2.5) scale(0.378)" d="M0 14 L5 0 L10 14 M2 9.3 L8.2 9" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(77.09 91.36) rotate(-1.5) scale(0.378)" d="M0 14 L1 0 L5.5 9 L10 0 L11 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><rect x="51" y="60" width="18" height="8.5" rx="1" transform="rotate(4 60 64)" fill="#B57B00"></rect></g></g></svg>
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 20px; font-weight: 600; color: #17191E">Screen time</h3><p style="margin: 0; font-size: 17px; color: #55585F">First to launch</p></div>
+      </div>
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+        <svg class="jar-art" viewBox="14 0 92 116" role="img" aria-label="Jar with a note that says 10 miles a week and a $5 bill" style="display: block; width: 100%; max-width: 230px; height: auto"><g class="bill"><g transform="translate(61 32) rotate(9)"><rect x="-18.0" y="-26.0" width="36" height="52" rx="4.5" fill="#E8E5DD"></rect><rect x="-14.5" y="-22.5" width="29" height="45" rx="2" fill="none" stroke="#C9C5C1" stroke-width="1.8"></rect><g class="bill-amount" transform="translate(0 -9)" fill="none" stroke="#B57B00" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(-4.38 0) scale(.42)" stroke-width="5" d="M6 -4.5 C5 -8.5 -6 -9 -6 -4 C-6 1 6.5 -1 6.5 4 C6.5 9 -5 9 -6.5 4.5 M0 -11 L0 11"></path><path transform="translate(0.47 -5.2) scale(.74)" stroke-width="3.1" d="M8.5 0 L1.5 0 L0.8 6.2 C4 4 9 5 9 9.3 C9 14.6 3 15.2 0 12.2"></path></g></g></g><g class="jar"><path d="M36 45 L84 45 L84 50 C84 55 95 56 95 65 L95 100 A12 12 0 0 1 83 112 L37 112 A12 12 0 0 1 25 100 L25 65 C25 56 36 55 36 50 Z" fill="#F2B21A"></path><rect x="36" y="42" width="48" height="8" fill="#B57B00"></rect><rect x="32" y="36" width="56" height="9" rx="4.5" fill="#F2B21A"></rect><g transform="rotate(-5 60 84)"><path d="M33 65 L87 65 L87 98 L82 103 L33 103 Z" fill="#FFFFFF"></path><path d="M87 98 L82 98 L82 103 Z" fill="#C9C5C1"></path><path transform="translate(37.50 74.50) rotate(-1.5) scale(0.499)" d="M0 3.2 L4.5 0 L4.5 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(42.44 74.50) rotate(2) scale(0.499)" d="M4.5 0 C-1.3 0 -1.3 14 4.5 14 C10.3 14 10.3 0 4.5 0 Z" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(53.83 74.50) rotate(-1) scale(0.499)" d="M0 14 L1 0 L5.5 9 L10 0 L11 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(62.02 74.50) rotate(2.5) scale(0.499)" d="M0 0 L0 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(64.72 74.50) rotate(-1.5) scale(0.499)" d="M0 0 L0 14 L8 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(71.41 74.50) rotate(2) scale(0.499)" d="M8 0 L0 0 L0 14 L8 14 M0 7 L6.5 7" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(78.10 74.50) rotate(-1) scale(0.499)" d="M8.5 1.8 C5 -1.5 0 0.5 0.5 3.8 C1 7.5 8.8 6.3 8.8 10.4 C8.8 14.8 2.5 15 0 12" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(37.50 88.48726114649682) rotate(-1.5) scale(0.573)" d="M0 14 L5 0 L10 14 M2 9.3 L8.2 9" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(51.14 88.48726114649682) rotate(-1) scale(0.573)" d="M0 0 L3 14 L6.5 4 L10 14 L13 0" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(61.69 88.48726114649682) rotate(2.5) scale(0.573)" d="M8 0 L0 0 L0 14 L8 14 M0 7 L6.5 7" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(69.37 88.48726114649682) rotate(-1.5) scale(0.573)" d="M8 0 L0 0 L0 14 L8 14 M0 7 L6.5 7" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(77.05 88.48726114649682) rotate(2) scale(0.573)" d="M0 0 L0 14 M9 0 L0.5 8 M3 6 L9.5 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><rect x="51" y="60" width="18" height="8.5" rx="1" transform="rotate(4 60 64)" fill="#B57B00"></rect></g></g></svg>
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 20px; font-weight: 600; color: #17191E">Running</h3><p style="margin: 0; font-size: 17px; color: #55585F">Coming later</p></div>
+      </div>
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+        <svg class="jar-art" viewBox="14 0 92 116" role="img" aria-label="Jar with a note that says gym 4 days and a $50 bill" style="display: block; width: 100%; max-width: 230px; height: auto"><g class="bill"><g transform="translate(61 32) rotate(9)"><rect x="-18.0" y="-26.0" width="36" height="52" rx="4.5" fill="#E8E5DD"></rect><rect x="-14.5" y="-22.5" width="29" height="45" rx="2" fill="none" stroke="#C9C5C1" stroke-width="1.8"></rect><g class="bill-amount" transform="translate(0 -9)" fill="none" stroke="#B57B00" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(-8.59 0) scale(.42)" stroke-width="5" d="M6 -4.5 C5 -8.5 -6 -9 -6 -4 C-6 1 6.5 -1 6.5 4 C6.5 9 -5 9 -6.5 4.5 M0 -11 L0 11"></path><path transform="translate(-3.74 -5.2) scale(.74)" stroke-width="3.1" d="M8.5 0 L1.5 0 L0.8 6.2 C4 4 9 5 9 9.3 C9 14.6 3 15.2 0 12.2"></path><path transform="translate(4.67 -5.2) scale(.74)" stroke-width="3.1" d="M4.5 0 C-1.3 0 -1.3 14 4.5 14 C10.3 14 10.3 0 4.5 0 Z"></path></g></g></g><g class="jar"><path d="M36 45 L84 45 L84 50 C84 55 95 56 95 65 L95 100 A12 12 0 0 1 83 112 L37 112 A12 12 0 0 1 25 100 L25 65 C25 56 36 55 36 50 Z" fill="#F2B21A"></path><rect x="36" y="42" width="48" height="8" fill="#B57B00"></rect><rect x="32" y="36" width="56" height="9" rx="4.5" fill="#F2B21A"></rect><g transform="rotate(-5 60 84)"><path d="M33 65 L87 65 L87 98 L82 103 L33 103 Z" fill="#FFFFFF"></path><path d="M87 98 L82 98 L82 103 Z" fill="#C9C5C1"></path><path transform="translate(37.50 73.16129032258064) rotate(-1.5) scale(0.691)" d="M9 2.5 C6 -1.5 0 1 0 7 C0 13.5 5 15.5 9.5 12.5 L9.5 8 L5.5 8" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(47.80 73.16129032258064) rotate(2) scale(0.691)" d="M0 0 L5 7 L10 0 M5 7 L5 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(58.44 73.16129032258064) rotate(-1) scale(0.691)" d="M0 14 L1 0 L5.5 9 L10 0 L11 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(75.59 73.16129032258064) rotate(-1.5) scale(0.691)" d="M7 14 L7 0 L0 9.5 L10 9.5" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(40.64 87.5) rotate(-1.5) scale(0.714)" d="M0 0 L0 14 C12 14 12 0 0 0" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(50.93 87.5) rotate(2) scale(0.714)" d="M0 14 L5 0 L10 14 M2 9.3 L8.2 9" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(61.93 87.5) rotate(-1) scale(0.714)" d="M0 0 L5 7 L10 0 M5 7 L5 14" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(72.93 87.5) rotate(2.5) scale(0.714)" d="M8.5 1.8 C5 -1.5 0 0.5 0.5 3.8 C1 7.5 8.8 6.3 8.8 10.4 C8.8 14.8 2.5 15 0 12" stroke="#17191E" stroke-width="3.01" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><rect x="51" y="60" width="18" height="8.5" rx="1" transform="rotate(4 60 64)" fill="#B57B00"></rect></g></g></svg>
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 20px; font-weight: 600; color: #17191E">Working out</h3><p style="margin: 0; font-size: 17px; color: #55585F">Coming later</p></div>
+      </div>
+      </div>
+    </div>
+  </section>
+  <section style="max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 0 24px; padding-top: 96px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 32px">
+    <h2 style="font-family: 'Libre Franklin', sans-serif; font-weight: 700; letter-spacing: -0.028em; margin: 0; text-wrap: balance; font-size: clamp(42px, 5.4vw, 76px); line-height: 1; color: #17191E; max-width: 860px">Say you’ll use your phone less. Then back it.</h2>
+    <!-- Saved by the waitlist script at the bottom. method="dialog" keeps the email out of the page address if that script fails. -->
+      <form data-waitlist method="dialog" style="display: flex; flex-wrap: wrap; gap: 12px; max-width: 520px">
+          <label for="email-bottom" style="flex-basis: 100%; font-size: 16px; font-weight: 600; color: #17191E">Be the first to hear when the app comes out</label>
+          <input name="email" autocomplete="email" required id="email-bottom" type="email" placeholder="you@example.com" style="flex: 1 1 240px; min-width: 0; box-sizing: border-box; height: 56px; padding: 0 18px; border: 2px solid #D8D6D0; border-radius: 12px; font: 500 17px 'Libre Franklin', sans-serif; color: #17191E; background: #FFFFFF">
+          <button type="submit" style="flex: 0 0 auto; height: 56px; padding: 0 26px; border: 0; border-radius: 12px; font: 700 17px 'Libre Franklin', sans-serif; color: #FFFFFF; background: #17191E; cursor: pointer">Join the waitlist</button>
+          <p data-form-message role="status" style="flex-basis: 100%; margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600; color: #17191E"></p>
+        </form>
+  </section>
+  <footer style="max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 0 24px; padding-top: 24px; padding-bottom: 40px"><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #55585F">BackIt isn’t out yet. You’ll need to be 18 or older to join a jar with money in it.</p></footer>
+</div>
+<script>
+/* Waitlist forms. Emails are saved in the "back-it" Supabase project, in the waitlist_people view.
+   The publishable key is meant to be public. Never put a secret key here. */
+(function () {
+  var SUPABASE_URL = 'https://mswjiepftsyhdiwvymln.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_k12mWolLpLx1-iiTfBn4Zw_UD8gz9NK';
+
+  /* A link ending such as #chat-video-1 is saved with the email, to show which video it came from.
+     Endings that jump to a section of this page, such as #how, don't count. */
+  var ending = location.hash.slice(1).toLowerCase();
+  var source = /^[a-z0-9-]{1,40}$/.test(ending) && !document.getElementById(ending) ? ending : 'direct';
+
+  function newId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    var b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    var hex = Array.prototype.map.call(b, function (n) { return (n + 256).toString(16).slice(1) }).join('');
+    return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+  }
+  function call(name, body) {
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort() }, 10000);
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+      body: JSON.stringify(body),
+      keepalive: true,
+      signal: stop.signal
+    }).then(function (response) {
+      clearTimeout(timer);
+      if (!response.ok) throw new Error(name + ' ' + response.status);
+    }, function (error) { clearTimeout(timer); throw error });
+  }
+  /* Retrying the same email reuses its id, so it is only saved once */
+  var ids = {};
+  function save(email) {
+    var key = email.toLowerCase();
+    ids[key] = ids[key] || newId();
+    return call('join_waitlist', { p_id: ids[key], p_email: email, p_source: source });
+  }
+
+  /* Count one visit per browser tab session, with no personal details. Previews on your own computer don't count. */
+  var preview = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var counted = false;
+  try { counted = !!sessionStorage.getItem('backit-visit') } catch (error) {}
+  if (!preview && !counted) {
+    call('record_visit', { p_id: newId(), p_source: source }).then(function () {
+      try { sessionStorage.setItem('backit-visit', '1') } catch (error) {}
+    }).catch(function () {});
+  }
+
+  /* What people see, and the exact wording the database accepts */
+  var AMOUNTS = [['$5', '$5'], ['$10', '$10'], ['$25', '$25'], ['$50', '$50'], ['I wouldn’t put money in', "I wouldn't bet money"]];
+  var ON_LIST = 'You’re on the list. We’ll email you when the app comes out.';
+  function ask(form, message, id) {
+    var box = document.createElement('fieldset'), busy = false;
+    box.className = 'ask';
+    box.innerHTML = '<legend>One quick question. How much would you likely put in the jar?</legend><div></div>';
+    AMOUNTS.forEach(function (amount) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = amount[0];
+      button.addEventListener('click', function () {
+        if (busy) return;
+        busy = true;
+        button.className = 'picked';
+        call('save_answers', { p_id: id, p_worst_app: null, p_bet: amount[1] }).then(function () {
+          box.remove();
+          message.textContent = ON_LIST;
+          message.focus({ preventScroll: true });
+        }, function () {
+          busy = false;
+          button.className = '';
+          message.textContent = 'Your email is saved, but that answer didn’t go through. Please try again.';
+        });
+      });
+      box.lastChild.appendChild(button);
+    });
+    form.insertBefore(box, message);
+    var question = box.firstChild;
+    question.tabIndex = -1;
+    question.style.outline = 'none';
+    question.focus({ preventScroll: true });
+  }
+
+  var forms = Array.prototype.slice.call(document.querySelectorAll('form[data-waitlist]'));
+  function joined(current, id) {
+    forms.forEach(function (form) {
+      var message = form.querySelector('[data-form-message]');
+      form.querySelectorAll('label, input, button').forEach(function (el) { el.style.display = 'none' });
+      message.style.fontSize = '20px';
+      if (form === current) {
+        /* The email is saved by now. Ask the question first, then confirm once it's answered. */
+        message.tabIndex = -1;
+        message.style.outline = 'none';
+        message.textContent = '';
+        ask(form, message, id);
+      } else {
+        message.removeAttribute('role');
+        message.textContent = ON_LIST;
+      }
+    });
+  }
+  forms.forEach(function (form) {
+    var message = form.querySelector('[data-form-message]');
+    var input = form.querySelector('input[type="email"]');
+    var button = form.querySelector('button[type="submit"]');
+    var buttonText = button.textContent, busy = false;
+    form.addEventListener('input', function () { message.textContent = '' });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (busy) return;
+      var email = input.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) {
+        message.textContent = 'Enter a full email, like you@example.com.';
+        input.focus();
+        return;
+      }
+      busy = true;
+      input.readOnly = true;
+      message.textContent = '';
+      button.style.minWidth = button.offsetWidth + 'px';
+      button.textContent = 'Saving...';
+      save(email).then(function () { joined(form, ids[email.toLowerCase()]) }, function () {
+        message.textContent = 'That didn’t go through. Check your connection and try again.';
+      }).then(function () {
+        busy = false;
+        input.readOnly = false;
+        button.textContent = buttonText;
+      });
+    });
+  });
+})();
+</script>
+<script>
+/* Motion. Everything is visible in the HTML. This only hides a piece right before animating it in. */
+(function () {
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var canMove = 'IntersectionObserver' in window && 'animate' in Element.prototype;
+  var all = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)) };
+  var hide = function (el) { el.style.opacity = '0' };
+  var show = function (el) { el.style.opacity = '' };
+  var moving = function () { return canMove && !still.matches };
+
+  /* Runs once when el scrolls into view. Items arriving together get a small stagger. */
+  function onView(elements, threshold, run) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.filter(function (entry) { return entry.isIntersecting }).forEach(function (entry, i) {
+        observer.unobserve(entry.target);
+        run(entry.target, i);
+      });
+    }, { threshold: threshold });
+    elements.forEach(function (el) { observer.observe(el) });
+  }
+
+  /* Jars */
+  var ABOVE = 'translate(2.7px, -17px)', INSIDE = 'translate(-7.8px, 50px)', REST = 'translate(0, 0)';
+  function bump(svg, delay) {
+    svg.querySelector('.jar').animate([
+      { transform: 'scale(1, 1)' },
+      { transform: 'scale(1.035, .955)', offset: .3 },
+      { transform: 'scale(.985, 1.02)', offset: .62 },
+      { transform: 'scale(1, 1)' }
+    ], { duration: 380, delay: delay, easing: 'ease-out' });
+  }
+  function dropIn(svg, delay) {
+    var bill = svg === heroJar ? mine : svg.querySelector('.bill');
+    show(bill);
+    bill.animate([
+      { transform: ABOVE, opacity: 0, easing: 'cubic-bezier(.5, 0, .9, .6)' },
+      { opacity: 1, offset: .25 },
+      { transform: 'translate(-.8px, 5px)', offset: .68, easing: 'ease-out' },
+      { transform: REST, opacity: 1 }
+    ], { duration: 620, delay: delay, fill: 'backwards' });
+    bump(svg, delay + 400);
+  }
+  var hero = document.querySelector('[data-hero-jar]');
+  var heroJar = hero.querySelector('.jar-art');
+  var caption = hero.querySelector('[data-jar-caption]');
+  var jarButton = document.createElement('button');
+  jarButton.type = 'button';
+  jarButton.className = 'jar-button';
+  jarButton.setAttribute('aria-label', 'Play how the jar works');
+  hero.insertBefore(jarButton, heroJar);
+  jarButton.appendChild(heroJar);
+  caption.hidden = false;
+
+  /* Hero demo. Plays by itself on a first visit only. After that it waits for a tap.
+     A tap while it is playing jumps to the next step. */
+  var IN = INSIDE, FAN = 'translate(7px, 2px) rotate(13deg)';
+  var mine = heroJar.querySelector('.bill');
+  var others = [0, 1, 2, 3].map(function () {
+    var bill = mine.cloneNode(true);
+    bill.style.transform = IN;
+    heroJar.insertBefore(bill, mine);
+    return bill;
+  });
+  /* The winnings bill. It gets a plain dollar sign because it is worth $13.33, not $20. */
+  var share = mine.cloneNode(true);
+  share.querySelector('.bill-amount').innerHTML = '<path transform="scale(.85)" stroke-width="3.6" d="M6 -4.5 C5 -8.5 -6 -9 -6 -4 C-6 1 6.5 -1 6.5 4 C6.5 9 -5 9 -6.5 4.5 M0 -11 L0 11"></path>';
+  share.style.transform = IN;
+  heroJar.insertBefore(share, mine);
+  var tag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  tag.setAttribute('class', 'jar-tag');
+  tag.setAttribute('x', '41');
+  tag.setAttribute('y', '20');
+  tag.textContent = '+$13.33';
+  hide(tag);
+  heroJar.appendChild(tag);
+
+  /* Slide a bill from wherever it is now to a new resting place */
+  function slide(bill, to, duration, easing) {
+    var from = getComputedStyle(bill).transform;
+    bill.getAnimations().forEach(function (animation) { animation.cancel() });
+    show(bill);
+    bill.style.transform = to;
+    if (moving()) bill.animate([{ transform: from === 'none' ? REST : from }, { transform: to }], { duration: duration, easing: easing });
+  }
+  var SINK = 'cubic-bezier(.5, 0, .8, .5)', RISE = 'cubic-bezier(.2, .9, .3, 1.2)';
+  function thump(delay) { if (moving()) bump(heroJar, delay) }
+
+  var steps = [
+    { text: 'Say you put $20 in the jar.', hold: 2800, run: function () {
+      /* Put last time's winnings away, then lift the $20 clear of the jar so every play shows the full drop */
+      hide(tag);
+      var won = getComputedStyle(share).transform, from = getComputedStyle(mine).transform;
+      slide(share, IN, 1, 'linear');
+      slide(mine, IN, 1, 'linear');
+      if (!moving()) return;
+      if (replaying) share.animate([{ transform: won, opacity: 1 }, { transform: 'translate(10px, -14px) rotate(13deg)', opacity: 0 }], { duration: 260, easing: 'ease-out' });
+      mine.animate([
+        { transform: from === 'none' ? REST : from, easing: 'cubic-bezier(.3, 0, .3, 1)' },
+        { transform: 'translate(2.4px, -15px)', offset: .42 },
+        { transform: 'translate(2.4px, -15px)', offset: .52, easing: SINK },
+        { transform: IN }
+      ], { duration: 1200 });
+      thump(1040);
+    } },
+    { text: 'Four friends put in $20 too.', hold: 3000, run: function () {
+      slide(mine, IN, 200, SINK);
+      others.forEach(function (bill, i) {
+        slide(bill, IN, 1, 'linear');
+        if (!moving()) return;
+        bill.animate([
+          { transform: ABOVE, opacity: 0 },
+          { opacity: 1, offset: .25 },
+          { transform: IN, opacity: 1 }
+        ], { duration: 560, delay: i * 330, easing: 'cubic-bezier(.5, 0, .9, .7)', fill: 'backwards' });
+        thump(i * 330 + 400);
+      });
+    } },
+    { text: 'Two go over their limit, so their $40 stays in the jar.', hold: 3800, run: function () {
+      others.forEach(function (bill, i) {
+        slide(bill, IN, 1, 'linear');
+        if (i > 1 || !moving()) return;
+        /* They try to leave and get pulled back */
+        var peek = i ? 'translate(3px, 13px) rotate(5deg)' : 'translate(-5px, 16px) rotate(-13deg)';
+        bill.animate([
+          { transform: IN, easing: 'ease-out' },
+          { transform: peek, offset: .35 },
+          { transform: peek, offset: .72, easing: 'ease-in' },
+          { transform: IN }
+        ], { duration: 1500, delay: 200 + i * 220, fill: 'backwards' });
+        thump(1620 + i * 220);
+      });
+    } },
+    { text: 'You stayed under yours, so you get your $20 back.', hold: 3000, run: function () {
+      slide(others[0], IN, 1, 'linear');
+      slide(others[1], IN, 1, 'linear');
+      slide(mine, REST, 650, RISE);
+      thump(60);
+    } },
+    { text: 'Plus $13.33, your share of what they lost.', hold: 5000, run: function () {
+      slide(mine, REST, 200, RISE);
+      slide(share, FAN, 650, RISE);
+      thump(60);
+      show(tag);
+      if (moving()) tag.animate([{ opacity: 0, transform: 'translateY(6px) scale(.7)' }, { opacity: 1, transform: 'none' }],
+        { duration: 380, delay: 350, easing: RISE, fill: 'backwards' });
+    } }
+  ];
+  var step = -1, replaying = false, demoTimer;
+  function nextStep() {
+    clearTimeout(demoTimer);
+    replaying = step === steps.length - 1;
+    step = (step + 1) % steps.length;
+    all('.jar', heroJar).forEach(function (jar) {
+      jar.getAnimations().forEach(function (animation) { animation.cancel() });
+    });
+    caption.textContent = steps[step].text;
+    steps[step].run();
+    if (!moving()) return;
+    demoTimer = setTimeout(step < steps.length - 1 ? nextStep : function () {
+      caption.textContent = 'Tap the jar to see it again.';
+    }, steps[step].hold);
+  }
+  jarButton.addEventListener('click', function () {
+    caption.setAttribute('aria-live', 'polite');
+    nextStep();
+  });
+  if (!moving()) return;
+
+  var SEEN = 'backit-demo-seen', firstVisit = true;
+  try { firstVisit = !localStorage.getItem(SEEN) } catch (error) {}
+  if (firstVisit) {
+    hide(mine);
+    /* The bill drops as soon as its tip is on screen, so a phone's first screen is never blank there */
+    onView([heroJar], .02, function () { if (step < 0) dropIn(heroJar, 350) });
+    onView([jarButton], .5, function () {
+      demoTimer = setTimeout(function () {
+        if (step >= 0) return;
+        try { localStorage.setItem(SEEN, '1') } catch (error) {}
+        nextStep();
+      }, 2000);
+    });
+  }
+
+  /* Goal jars. One drop when they scroll into view, nothing on tap. */
+  var goalJars = all('.jar-art').filter(function (svg) { return svg !== heroJar });
+  goalJars.forEach(function (svg) { hide(svg.querySelector('.bill')) });
+  onView(goalJars, .3, function (svg, i) { dropIn(svg, 150 + i * 160) });
+
+  /* Five friends. Results land one by one, then the $40 reaches the three who made it. */
+  var week = document.querySelector('[data-week]');
+  var replay = week.querySelector('[data-replay]');
+  var rows = all('.row', week).map(function (row) {
+    var amount = row.querySelector('.amount');
+    return { badge: row.querySelector('.badge'), app: row.querySelector('.app'), amount: amount, text: amount.textContent, won: amount.textContent.charAt(0) === '+' };
+  });
+  var timers = [];
+  function later(run, ms) { timers.push(setTimeout(run, ms)) }
+  function appear(el, from) {
+    show(el);
+    el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1.3)' });
+  }
+  function resetWeek() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    rows.forEach(function (row) {
+      row.amount.textContent = row.text;
+      [row.badge, row.app, row.amount].forEach(function (el) { if (el) hide(el) });
+    });
+  }
+  function countUp(row) {
+    var target = parseFloat(row.text.slice(2)), steps = 20;
+    row.amount.style.minWidth = Math.max(76, Math.ceil(row.amount.getBoundingClientRect().width)) + 'px';
+    row.amount.textContent = '+$0.00';
+    show(row.amount);
+    for (var i = 1; i <= steps; i++) (function (i) {
+      later(function () {
+        row.amount.textContent = i === steps ? row.text : '+$' + (target * (1 - Math.pow(1 - i / steps, 2))).toFixed(2);
+      }, i * 35);
+    })(i);
+  }
+  function playWeek() {
+    resetWeek();
+    rows.forEach(function (row, i) {
+      later(function () {
+        appear(row.badge, 'scale(1.3)');
+        if (row.app) appear(row.app, 'translateY(-4px)');
+        if (!row.won) appear(row.amount, 'translateX(-8px)');
+      }, 250 + i * 320);
+    });
+    later(function () {
+      rows.filter(function (row) { return row.won }).forEach(countUp);
+    }, 250 + rows.length * 320 + 250);
+  }
+  resetWeek();
+  replay.hidden = false;
+  replay.addEventListener('click', playWeek);
+  onView([week], .35, playWeek);
+})();
+</script>
+</body>
+</html>

@@ -23,7 +23,7 @@ button[type="submit"] { transition: transform .12s }
 button[type="submit"]:active { transform: scale(.97) }
 
 /* Follow-up question after signing up */
-.ask { flex-basis: 100%; min-width: 0; margin: 8px 0 0; padding: 0; border: 0 }
+.ask { flex-basis: 100%; min-width: 0; margin: 0; padding: 0; border: 0 }
 .ask legend { padding: 0; margin-bottom: 12px; font-size: 17px; line-height: 1.4; font-weight: 600; color: #17191E }
 .ask div { display: flex; flex-wrap: wrap; gap: 10px }
 .ask button { min-height: 48px; padding: 0 18px; border: 2px solid #D8D6D0; border-radius: 12px; background: #FFFFFF; font: 600 17px 'Libre Franklin', sans-serif; color: #17191E; cursor: pointer }
@@ -216,6 +216,7 @@ button[type="submit"]:active { transform: scale(.97) }
 
   /* What people see, and the exact wording the database accepts */
   var AMOUNTS = [['$5', '$5'], ['$10', '$10'], ['$25', '$25'], ['$50', '$50'], ['I wouldn’t put money in', "I wouldn't bet money"]];
+  var ON_LIST = 'You’re on the list. We’ll email you when the app comes out.';
   function ask(form, message, id) {
     var box = document.createElement('fieldset'), busy = false;
     box.className = 'ask';
@@ -230,17 +231,21 @@ button[type="submit"]:active { transform: scale(.97) }
         button.className = 'picked';
         call('save_answers', { p_id: id, p_worst_app: null, p_bet: amount[1] }).then(function () {
           box.remove();
-          message.textContent = 'Thanks, that helps. We’ll email you when the app comes out.';
+          message.textContent = ON_LIST;
           message.focus({ preventScroll: true });
         }, function () {
           busy = false;
           button.className = '';
-          message.textContent = 'You’re on the list, but that answer didn’t save. Please try again.';
+          message.textContent = 'Your email is saved, but that answer didn’t go through. Please try again.';
         });
       });
       box.lastChild.appendChild(button);
     });
-    form.appendChild(box);
+    form.insertBefore(box, message);
+    var question = box.firstChild;
+    question.tabIndex = -1;
+    question.style.outline = 'none';
+    question.focus({ preventScroll: true });
   }
 
   var forms = Array.prototype.slice.call(document.querySelectorAll('form[data-waitlist]'));
@@ -249,9 +254,16 @@ button[type="submit"]:active { transform: scale(.97) }
       var message = form.querySelector('[data-form-message]');
       form.querySelectorAll('label, input, button').forEach(function (el) { el.style.display = 'none' });
       message.style.fontSize = '20px';
-      if (form !== current) message.removeAttribute('role');
-      message.textContent = 'You’re on the list. We’ll email you when the app comes out.';
-      if (form === current) { message.tabIndex = -1; message.style.outline = 'none'; message.focus({ preventScroll: true }); ask(form, message, id) }
+      if (form === current) {
+        /* The email is saved by now. Ask the question first, then confirm once it's answered. */
+        message.tabIndex = -1;
+        message.style.outline = 'none';
+        message.textContent = '';
+        ask(form, message, id);
+      } else {
+        message.removeAttribute('role');
+        message.textContent = ON_LIST;
+      }
     });
   }
   forms.forEach(function (form) {

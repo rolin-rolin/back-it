@@ -22,6 +22,14 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 button[type="submit"] { transition: transform .12s }
 button[type="submit"]:active { transform: scale(.97) }
 
+/* Follow-up question after signing up */
+.ask { flex-basis: 100%; min-width: 0; margin: 8px 0 0; padding: 0; border: 0 }
+.ask legend { padding: 0; margin-bottom: 12px; font-size: 17px; line-height: 1.4; font-weight: 600; color: #17191E }
+.ask div { display: flex; flex-wrap: wrap; gap: 10px }
+.ask button { min-height: 48px; padding: 0 18px; border: 2px solid #D8D6D0; border-radius: 12px; background: #FFFFFF; font: 600 17px 'Libre Franklin', sans-serif; color: #17191E; cursor: pointer }
+.ask button.picked { border-color: #17191E; background: #17191E; color: #FFFFFF }
+@media (hover: hover) { .ask button:hover { border-color: #17191E } }
+
 /* Jars. The bill and the jar are separate groups so they can move on their own. */
 .jar-art { overflow: visible }
 .jar-button .jar { transition: transform .25s cubic-bezier(.2, .8, .3, 1) }
@@ -206,15 +214,44 @@ button[type="submit"]:active { transform: scale(.97) }
     }).catch(function () {});
   }
 
+  /* What people see, and the exact wording the database accepts */
+  var AMOUNTS = [['$5', '$5'], ['$10', '$10'], ['$25', '$25'], ['$50', '$50'], ['I wouldn’t put money in', "I wouldn't bet money"]];
+  function ask(form, message, id) {
+    var box = document.createElement('fieldset'), busy = false;
+    box.className = 'ask';
+    box.innerHTML = '<legend>One quick question. How much would you likely put in the jar?</legend><div></div>';
+    AMOUNTS.forEach(function (amount) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = amount[0];
+      button.addEventListener('click', function () {
+        if (busy) return;
+        busy = true;
+        button.className = 'picked';
+        call('save_answers', { p_id: id, p_worst_app: null, p_bet: amount[1] }).then(function () {
+          box.remove();
+          message.textContent = 'Thanks, that helps. We’ll email you when the app comes out.';
+          message.focus({ preventScroll: true });
+        }, function () {
+          busy = false;
+          button.className = '';
+          message.textContent = 'You’re on the list, but that answer didn’t save. Please try again.';
+        });
+      });
+      box.lastChild.appendChild(button);
+    });
+    form.appendChild(box);
+  }
+
   var forms = Array.prototype.slice.call(document.querySelectorAll('form[data-waitlist]'));
-  function joined(current) {
+  function joined(current, id) {
     forms.forEach(function (form) {
       var message = form.querySelector('[data-form-message]');
       form.querySelectorAll('label, input, button').forEach(function (el) { el.style.display = 'none' });
       message.style.fontSize = '20px';
       if (form !== current) message.removeAttribute('role');
       message.textContent = 'You’re on the list. We’ll email you when the app comes out.';
-      if (form === current) { message.tabIndex = -1; message.style.outline = 'none'; message.focus({ preventScroll: true }) }
+      if (form === current) { message.tabIndex = -1; message.style.outline = 'none'; message.focus({ preventScroll: true }); ask(form, message, id) }
     });
   }
   forms.forEach(function (form) {
@@ -237,7 +274,7 @@ button[type="submit"]:active { transform: scale(.97) }
       message.textContent = '';
       button.style.minWidth = button.offsetWidth + 'px';
       button.textContent = 'Saving...';
-      save(email).then(function () { joined(form) }, function () {
+      save(email).then(function () { joined(form, ids[email.toLowerCase()]) }, function () {
         message.textContent = 'That didn’t go through. Check your connection and try again.';
       }).then(function () {
         busy = false;
